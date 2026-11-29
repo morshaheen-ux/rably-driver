@@ -19,7 +19,7 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly([
           'firstName', 'lastName', 'fatherName', 'birthDate', 'birthPlace',
           'currentAddress', 'phone', 'email', 'serviceType', 'lang',
-          'vehicleType', 'carModel', 'carYear',
+          'vehicleType', 'carModel', 'carYear', 'carColor', 'carPlate', 'carSpecs',
           'status', 'createdAt'])
         && shortText(request.resource.data.firstName, 60)
         && shortText(request.resource.data.lastName, 60)
@@ -30,15 +30,25 @@ service cloud.firestore {
         && request.resource.data.phone.matches('^[+]?[0-9]{7,15}$')
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 120
-        && request.resource.data.serviceType in ['taxi', 'delivery', 'both']
+        && request.resource.data.serviceType in ['taxi', 'delivery']
         && request.resource.data.vehicleType in ['car', 'ebike', 'emotorcycle']
         && request.resource.data.carModel is string
         && request.resource.data.carModel.size() <= 80
         && request.resource.data.carYear.matches('^([0-9]{4})?$')
-        // A car or electric motorcycle must come with its model and year.
-        && (!(request.resource.data.vehicleType in ['car', 'emotorcycle'])
-            || (request.resource.data.carModel.size() > 0
-                && request.resource.data.carYear.size() == 4))
+        && request.resource.data.get('carColor', '') is string
+        && request.resource.data.get('carColor', '').size() <= 40
+        && request.resource.data.get('carPlate', '') is string
+        && request.resource.data.get('carPlate', '').size() <= 20
+        && request.resource.data.get('carSpecs', '') is string
+        && request.resource.data.get('carSpecs', '').size() <= 200
+        // A taxi is always a car and must come with its details.
+        && (request.resource.data.serviceType != 'taxi'
+            || (request.resource.data.vehicleType == 'car'
+                && request.resource.data.carModel.size() > 0
+                && request.resource.data.carYear.size() == 4
+                && request.resource.data.get('carColor', '').size() > 0
+                && request.resource.data.get('carPlate', '').size() > 0
+                && request.resource.data.get('carSpecs', '').size() > 0))
         && request.resource.data.lang in ['ar', 'en']
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
@@ -52,7 +62,8 @@ service cloud.firestore {
       // The photos, stored as compressed JPEG data URLs.
       match /files/{fileId} {
         allow create: if
-          fileId in ['idPhoto', 'idPhotoBack', 'licensePhoto', 'licensePhotoBack', 'selfie']
+          fileId in ['idPhoto', 'idPhotoBack', 'licensePhoto', 'licensePhotoBack', 'selfie',
+                     'carPhotoFront', 'carPhotoBack', 'carPhotoInside']
           && request.resource.data.keys().hasOnly(['data', 'createdAt'])
           && request.resource.data.data is string
           && request.resource.data.data.matches('^data:image/jpeg;base64,.*')

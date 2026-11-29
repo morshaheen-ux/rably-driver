@@ -66,6 +66,15 @@
           <label class="field"><span data-i18n="carYear"></span>
             <input type="text" name="carYear" class="ltr" inputmode="numeric" maxlength="4" placeholder="2015">
             <div class="err" data-err="carYear"></div></label>
+          <label class="field"><span data-i18n="carColor"></span>
+            <input type="text" name="carColor" maxlength="40">
+            <div class="err" data-err="carColor"></div></label>
+          <label class="field"><span data-i18n="carPlate"></span>
+            <input type="text" name="carPlate" maxlength="20">
+            <div class="err" data-err="carPlate"></div></label>
+          <label class="field" style="grid-column:1/-1"><span data-i18n="carSpecs"></span>
+            <input type="text" name="carSpecs" maxlength="200">
+            <div class="err" data-err="carSpecs"></div></label>
         </div>
       </section>
 
@@ -154,6 +163,10 @@ const T = {
     tTaxi: "انضم كسائق تكسي بسيارة", tTaxiSub1: "العمر: 18 سنة أو أكثر", tTaxiSub2: "شهادة سواقة وسيارة خاصة",
     needLicence: "تحتاج إلى شهادة سواقة", noLicence: "لا تحتاج إلى شهادة سواقة",
     carModel: "موديل المركبة", carYear: "سنة الصنع",
+    carColor: "لون السيارة", carPlate: "نمرة السيارة", carSpecs: "مواصفات السيارة",
+    carPhotoFront: "صورة السيارة — من الأمام", carPhotoBack: "صورة السيارة — من الخلف",
+    carPhotoInside: "صورة السيارة — من الداخل",
+    carHint: "يجب أن تكون الصورة واضحة ومضاءة جيداً.",
     secPersonal: "البيانات الشخصية",
     firstName: "الاسم", lastName: "الكنية", fatherName: "اسم الأب",
     birthDate: "تاريخ الولادة", birthPlace: "مكان الولادة",
@@ -197,6 +210,10 @@ const T = {
     tTaxi: "Join as a taxi driver with a car", tTaxiSub1: "Age: 18 or older", tTaxiSub2: "Driving licence and your own car",
     needLicence: "Driving licence needed", noLicence: "No driving licence needed",
     carModel: "Vehicle model", carYear: "Year of manufacture",
+    carColor: "Car colour", carPlate: "Car plate number", carSpecs: "Car specifications",
+    carPhotoFront: "Car photo — front", carPhotoBack: "Car photo — rear",
+    carPhotoInside: "Car photo — interior",
+    carHint: "The photo must be clear and well lit.",
     secPersonal: "Personal details",
     firstName: "First name", lastName: "Surname", fatherName: "Father's name",
     birthDate: "Date of birth", birthPlace: "Place of birth",
@@ -230,7 +247,9 @@ const T = {
   }
 };
 
-const PHOTO_KEYS = ["idPhoto", "idPhotoBack", "licensePhoto", "licensePhotoBack", "selfie"];
+const CAR_PHOTO_KEYS = ["carPhotoFront", "carPhotoBack", "carPhotoInside"];   // taxi only
+const CAR_FIELDS = ["carModel", "carYear", "carColor", "carPlate", "carSpecs"];  // taxi only
+const PHOTO_KEYS = ["idPhoto", "idPhotoBack", "licensePhoto", "licensePhotoBack", ...CAR_PHOTO_KEYS, "selfie"];
 const LICENCE_KEYS = ["licensePhoto", "licensePhotoBack"];
 const joined = () => String(new FormData($("#form")).get("join") || ":").split(":");  // [serviceType, vehicleType]         // need model, year and a driving licence
 const NO_LICENCE = ["ebike"];             // licence photos are optional
@@ -243,11 +262,11 @@ const photos = {};          // photo key -> JPEG data URL
 const fallback = {};        // photo key -> true when the in-page camera failed
 let active = null;          // { key, stream } for the camera that is open now
 
-// ---------- Build the five photo boxes ----------
+// ---------- Build the photo boxes ----------
 $("#photoBoxes").innerHTML = PHOTO_KEYS.map(key => `
   <div class="photo" id="box-${key}">
     <span class="label"><span data-i18n="${key}"></span> <span class="opt hidden" data-opt data-i18n="optional"></span></span>
-    <p class="hint" data-i18n="${key === "selfie" ? "selfieHint" : "docHint"}"></p>
+    <p class="hint" data-i18n="${key === "selfie" ? "selfieHint" : CAR_PHOTO_KEYS.includes(key) ? "carHint" : "docHint"}"></p>
     <video class="hidden${key === "selfie" ? " mirror" : ""}" playsinline muted></video>
     <img class="hidden" alt="">
     <div class="row">
@@ -295,8 +314,12 @@ const field = name => new FormData(form).get(name) || "";
 function syncVehicle() {
   const [service, v] = joined();
   $("#details").classList.toggle("hidden", !v);
-  // Only taxi drivers give the car's model and year.
+  // Only taxi drivers give the car's details and photos.
   $("#carFields").classList.toggle("hidden", service !== "taxi");
+  for (const k of CAR_PHOTO_KEYS) {
+    $(`#box-${k}`).classList.toggle("hidden", service !== "taxi");
+    if (service !== "taxi" && active?.key === k) stopCamera();
+  }
   for (const k of LICENCE_KEYS) {
     $(`#box-${k} [data-opt]`).classList.toggle("hidden", !NO_LICENCE.includes(v));
     if (NO_LICENCE.includes(v) && errors[k] === "ePhoto") setError(k, null);
@@ -422,6 +445,7 @@ function collect() {
     serviceType, vehicleType,
     carModel: isCar ? val("carModel") : "",
     carYear: isCar ? toLatinDigits(val("carYear")) : "",
+    ...(isCar ? { carColor: val("carColor"), carPlate: toLatinDigits(val("carPlate")), carSpecs: val("carSpecs") } : {}),
     firstName: val("firstName"), lastName: val("lastName"), fatherName: val("fatherName"),
     birthDate: val("birthDate"), birthPlace: val("birthPlace"),
     currentAddress: val("currentAddress"),
@@ -433,7 +457,7 @@ function validate(d) {
   const e = {};
   if (!d.vehicleType) e.join = "eVehicle";
   if (d.serviceType === "taxi") {
-    if (!d.carModel) e.carModel = "eRequired";
+    for (const k of ["carModel", "carColor", "carPlate", "carSpecs"]) if (!d[k]) e[k] = "eRequired";
     const y = Number(d.carYear);
     if (!/^\d{4}$/.test(d.carYear) || y < 1970 || y > new Date().getFullYear() + 1) e.carYear = "eYear";
   }
@@ -446,7 +470,8 @@ function validate(d) {
   if (!/^\+?[0-9]{7,15}$/.test(d.phone)) e.phone = "ePhone";
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = "eEmail";
   for (const k of PHOTO_KEYS) {
-    const optional = NO_LICENCE.includes(d.vehicleType) && LICENCE_KEYS.includes(k);
+    const optional = (NO_LICENCE.includes(d.vehicleType) && LICENCE_KEYS.includes(k))
+      || (d.serviceType !== "taxi" && CAR_PHOTO_KEYS.includes(k));
     if (!photos[k] && !optional) e[k] = "ePhoto";
   }
   if (!form.consent.checked) e.consent = "eConsent";
@@ -465,7 +490,7 @@ form.addEventListener("submit", async ev => {
   $("#submitErr").classList.add("hidden");
   const data = collect();
   const found = validate(data);
-  const all = ["join", "carModel", "carYear", "firstName", "lastName", "fatherName",
+  const all = ["join", ...CAR_FIELDS, "firstName", "lastName", "fatherName",
                "birthDate", "birthPlace", "currentAddress", "phone", "email", ...PHOTO_KEYS, "consent"];
   all.forEach(k => setError(k, found[k] || null));
   const first = all.find(k => found[k]);
@@ -485,6 +510,7 @@ form.addEventListener("submit", async ev => {
     const batch = writeBatch(db);
     batch.set(ref, { ...data, lang, status: "new", createdAt: serverTimestamp() });
     for (const k of PHOTO_KEYS) {
+      if (data.serviceType !== "taxi" && CAR_PHOTO_KEYS.includes(k)) continue;
       if (photos[k]) batch.set(doc(ref, "files", k), { data: photos[k], createdAt: serverTimestamp() });
     }
     await batch.commit();

@@ -94,6 +94,8 @@ const T = {
     birthDate: "تاريخ الولادة", birthPlace: "مكان الولادة", currentAddress: "مكان الإقامة الحالي",
     phone: "رقم الهاتف", colVehicle: "المركبة", car: "سيارة", scooter: "سكوتر", bicycle: "دراجة هوائية", ebike: "دراجة كهربائية", emotorcycle: "دراجة نارية كهربائية",
     carModel: "موديل المركبة", carYear: "سنة الصنع",
+    carColor: "لون السيارة", carPlate: "نمرة السيارة", carSpecs: "مواصفات السيارة",
+    carPhotoFront: "السيارة — من الأمام", carPhotoBack: "السيارة — من الخلف", carPhotoInside: "السيارة — من الداخل",
     idPhoto: "الهوية — أمامي", idPhotoBack: "الهوية — خلفي",
     licensePhoto: "شهادة السواقة — أمامي", licensePhotoBack: "شهادة السواقة — خلفي", selfie: "الصورة الشخصية",
     confirmDelete: "حذف هذا الطلب وصوره نهائياً؟",
@@ -116,6 +118,8 @@ const T = {
     birthDate: "Date of birth", birthPlace: "Place of birth", currentAddress: "Current residence",
     phone: "Phone number", colVehicle: "Vehicle", car: "Car", scooter: "Scooter", bicycle: "Bicycle", ebike: "E-bike", emotorcycle: "Electric motorcycle",
     carModel: "Vehicle model", carYear: "Year of manufacture",
+    carColor: "Car colour", carPlate: "Car plate number", carSpecs: "Car specifications",
+    carPhotoFront: "Car — front", carPhotoBack: "Car — rear", carPhotoInside: "Car — interior",
     idPhoto: "ID card — front", idPhotoBack: "ID card — back",
     licensePhoto: "Driving licence — front", licensePhotoBack: "Driving licence — back", selfie: "Personal photo",
     confirmDelete: "Permanently delete this application and its photos?",
@@ -138,7 +142,7 @@ const el = (tag, text, cls) => {
   return n;
 };
 
-const PHOTO_KEYS = ["idPhoto", "idPhotoBack", "licensePhoto", "licensePhotoBack", "selfie"];
+const PHOTO_KEYS = ["idPhoto", "idPhotoBack", "licensePhoto", "licensePhotoBack", "carPhotoFront", "carPhotoBack", "carPhotoInside", "selfie"];
 let drivers = [];
 let current = null;
 let msgKey = null;
@@ -206,6 +210,7 @@ async function renderDetail(loadPhotos) {
   add(t("colService"), t(d.serviceType) || d.serviceType);
   add(t("colVehicle"), t(d.vehicleType) || d.vehicleType);
   if (d.carModel || d.carYear) { add(t("carModel"), d.carModel); add(t("carYear"), d.carYear, true); }
+  if (d.carColor || d.carPlate || d.carSpecs) { add(t("carColor"), d.carColor); add(t("carPlate"), d.carPlate); add(t("carSpecs"), d.carSpecs); }
   add(t("colDate"), fmtDate(d.createdAt)); add(t("colStatus"), t("st_" + d.status) || d.status);
 
   const box = $("#dPhotos");
@@ -254,7 +259,7 @@ async function load() {
 
 function exportCsv() {
   const cols = ["firstName", "lastName", "fatherName", "birthDate", "birthPlace", "currentAddress",
-                "phone", "email", "serviceType", "vehicleType", "carModel", "carYear", "status"];
+                "phone", "email", "serviceType", "vehicleType", "carModel", "carYear", "carColor", "carPlate", "carSpecs", "status"];
   const cell = v => {
     let s = String(v ?? "");
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // stop spreadsheet formula injection
