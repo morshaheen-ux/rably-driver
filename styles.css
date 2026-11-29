@@ -24,6 +24,7 @@ body {
 }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
 .wrap.wide { max-width: 1040px; }
+.logo { display: block; width: auto; height: 96px; margin: 8px auto 4px; }
 header.top {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 0 16px;
