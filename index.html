@@ -21,9 +21,9 @@
     <form id="form" novalidate>
       <section class="card">
         <h2 data-i18n="secJoin"></h2>
-        <div class="choices" id="box-vehicleType">
+        <div class="choices" id="box-join">
           <label class="choice">
-            <input type="radio" name="vehicleType" value="car">
+            <input type="radio" name="join" value="delivery:car">
             <span class="choice-text">
               <strong data-i18n="tCar"></strong>
               <small data-i18n="needLicence"></small>
@@ -31,7 +31,7 @@
             <span class="choice-art"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M5 29v-7l7-2 8-9h19l10 9 9 2v7"/><path d="M22 20l5-6h11l6 6z"/><path d="M23 29h18"/><circle cx="17" cy="30" r="5"/><circle cx="47" cy="30" r="5"/></svg></span>
           </label>
           <label class="choice">
-            <input type="radio" name="vehicleType" value="ebike">
+            <input type="radio" name="join" value="delivery:ebike">
             <span class="choice-text">
               <strong data-i18n="tEbike"></strong>
               <small data-i18n="noLicence"></small>
@@ -39,15 +39,25 @@
             <span class="choice-art"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="13" cy="27" r="9"/><circle cx="51" cy="27" r="9"/><path d="M13 27l10-15h18l10 15"/><path d="M23 12l9 15h-19"/><path d="M32 27l9-15"/><path d="M19 12h8"/><path d="M41 12l-2-6h6"/><path d="M33 1l-4 5h4l-3 4"/></svg></span>
           </label>
           <label class="choice">
-            <input type="radio" name="vehicleType" value="emotorcycle">
+            <input type="radio" name="join" value="delivery:emotorcycle">
             <span class="choice-text">
               <strong data-i18n="tEmoto"></strong>
               <small data-i18n="needLicence"></small>
             </span>
             <span class="choice-art"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="13" cy="30" r="6"/><circle cx="51" cy="30" r="6"/><path d="M19 30h20l8-22"/><path d="M42 8h9"/><path d="M13 30v-8h16v8"/><path d="M12 19h18"/><path d="M28 3l-5 7h5l-4 6"/></svg></span>
           </label>
+          <h2 data-i18n="secTaxi" style="margin:10px 0 0"></h2>
+          <label class="choice">
+            <input type="radio" name="join" value="taxi:car">
+            <span class="choice-text">
+              <strong data-i18n="tTaxi"></strong>
+              <small data-i18n="tTaxiSub1"></small>
+              <small data-i18n="tTaxiSub2"></small>
+            </span>
+            <span class="choice-art"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M5 29v-7l7-2 8-9h19l10 9 9 2v7"/><path d="M22 20l5-6h11l6 6z"/><path d="M23 29h18"/><circle cx="17" cy="30" r="5"/><circle cx="47" cy="30" r="5"/><path d="M27 11v-4h10v4"/></svg></span>
+          </label>
         </div>
-        <div class="err" data-err="vehicleType"></div>
+        <div class="err" data-err="join"></div>
         <div class="grid two hidden" id="carFields" style="margin-top:14px">
           <label class="field"><span data-i18n="carModel"></span>
             <input type="text" name="carModel" maxlength="80">
@@ -58,6 +68,8 @@
         </div>
       </section>
 
+      <!-- Shown only after a join card is chosen -->
+      <div id="details" class="hidden">
       <section class="card">
         <h2 data-i18n="secPersonal"></h2>
         <div class="grid two">
@@ -110,6 +122,7 @@
 
       <div id="submitErr" class="banner error hidden" role="alert"></div>
       <button type="submit" class="btn primary block" id="submitBtn" data-i18n="submit"></button>
+      </div>
     </form>
   </main>
 
@@ -133,9 +146,11 @@ const T = {
     intro: "املأ بياناتك والتقط الصور المطلوبة. يستغرق ذلك حوالي ٥ دقائق.",
     setupWarn: "لم يتم ربط النموذج بـ Firebase بعد. عدّل الملف firebase-config.js.",
     secJoin: "انضم كسائق توصيل",
-    tCar: "انضم كسائق بسيارة",
-    tEbike: "انضم كسائق بدراجة كهربائية",
-    tEmoto: "انضم كسائق بدراجة نارية كهربائية",
+    tCar: "انضم كسائق توصيل بسيارة",
+    tEbike: "انضم كسائق توصيل بدراجة كهربائية",
+    tEmoto: "انضم كسائق توصيل بدراجة نارية كهربائية",
+    secTaxi: "انضم كسائق تكسي",
+    tTaxi: "انضم كسائق تكسي بسيارة", tTaxiSub1: "العمر: 18 سنة أو أكثر", tTaxiSub2: "شهادة سواقة وسيارة خاصة",
     needLicence: "تحتاج إلى شهادة سواقة", noLicence: "لا تحتاج إلى شهادة سواقة",
     carModel: "موديل المركبة", carYear: "سنة الصنع",
     secPersonal: "البيانات الشخصية",
@@ -174,9 +189,11 @@ const T = {
     intro: "Fill in your details and take the required photos. It takes about 5 minutes.",
     setupWarn: "This form is not connected to Firebase yet. Edit firebase-config.js.",
     secJoin: "Join as a delivery driver",
-    tCar: "Join as a driver using a car",
-    tEbike: "Join as a driver using an electric bike",
-    tEmoto: "Join as a driver using an electric motorcycle",
+    tCar: "Join as a delivery driver with a car",
+    tEbike: "Join as a delivery driver with an electric bike",
+    tEmoto: "Join as a delivery driver with an electric motorcycle",
+    secTaxi: "Join as a taxi driver",
+    tTaxi: "Join as a taxi driver with a car", tTaxiSub1: "Age: 18 or older", tTaxiSub2: "Driving licence and your own car",
     needLicence: "Driving licence needed", noLicence: "No driving licence needed",
     carModel: "Vehicle model", carYear: "Year of manufacture",
     secPersonal: "Personal details",
@@ -214,7 +231,7 @@ const T = {
 
 const PHOTO_KEYS = ["idPhoto", "idPhotoBack", "licensePhoto", "licensePhotoBack", "selfie"];
 const LICENCE_KEYS = ["licensePhoto", "licensePhotoBack"];
-const MOTOR = ["car", "emotorcycle"];         // need model, year and a driving licence
+const joined = () => String(new FormData($("#form")).get("join") || ":").split(":");  // [serviceType, vehicleType]         // need model, year and a driving licence
 const NO_LICENCE = ["ebike"];             // licence photos are optional
 
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ar";
@@ -275,16 +292,21 @@ function setError(key, msgKey) {
 const form = $("#form");
 const field = name => new FormData(form).get(name) || "";
 function syncVehicle() {
-  const v = field("vehicleType");
-  $("#carFields").classList.toggle("hidden", !MOTOR.includes(v));
+  const [service, v] = joined();
+  $("#details").classList.toggle("hidden", !v);
+  // Only taxi drivers give the car's model and year.
+  $("#carFields").classList.toggle("hidden", service !== "taxi");
   for (const k of LICENCE_KEYS) {
     $(`#box-${k} [data-opt]`).classList.toggle("hidden", !NO_LICENCE.includes(v));
     if (NO_LICENCE.includes(v) && errors[k] === "ePhoto") setError(k, null);
   }
 }
-form.querySelectorAll('[name="vehicleType"]').forEach(r => r.addEventListener("change", () => {
-  setError("vehicleType", null);
+form.querySelectorAll('[name="join"]').forEach(r => r.addEventListener("change", () => {
+  setError("join", null);
   syncVehicle();
+  // Bring the fields to fill into view.
+  const target = joined()[0] === "taxi" ? $("#carFields") : $("#details");
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
 }));
 
 // ---------- Photos ----------
@@ -393,10 +415,10 @@ window.addEventListener("pagehide", stopCamera);
 function collect() {
   const f = new FormData(form);
   const val = k => String(f.get(k) || "").trim().replace(/\s+/g, " ");
-  const isCar = MOTOR.includes(val("vehicleType"));
+  const [serviceType, vehicleType] = joined();
+  const isCar = serviceType === "taxi";
   return {
-    serviceType: "delivery",
-    vehicleType: val("vehicleType"),
+    serviceType, vehicleType,
     carModel: isCar ? val("carModel") : "",
     carYear: isCar ? toLatinDigits(val("carYear")) : "",
     firstName: val("firstName"), lastName: val("lastName"), fatherName: val("fatherName"),
@@ -408,8 +430,8 @@ function collect() {
 }
 function validate(d) {
   const e = {};
-  if (!d.vehicleType) e.vehicleType = "eVehicle";
-  if (MOTOR.includes(d.vehicleType)) {
+  if (!d.vehicleType) e.join = "eVehicle";
+  if (d.serviceType === "taxi") {
     if (!d.carModel) e.carModel = "eRequired";
     const y = Number(d.carYear);
     if (!/^\d{4}$/.test(d.carYear) || y < 1970 || y > new Date().getFullYear() + 1) e.carYear = "eYear";
@@ -442,7 +464,7 @@ form.addEventListener("submit", async ev => {
   $("#submitErr").classList.add("hidden");
   const data = collect();
   const found = validate(data);
-  const all = ["vehicleType", "carModel", "carYear", "firstName", "lastName", "fatherName",
+  const all = ["join", "carModel", "carYear", "firstName", "lastName", "fatherName",
                "birthDate", "birthPlace", "currentAddress", "phone", "email", ...PHOTO_KEYS, "consent"];
   all.forEach(k => setError(k, found[k] || null));
   const first = all.find(k => found[k]);
